@@ -15,9 +15,12 @@
    Adding a float makes a float, and a single-float near today's universal
    time (about 4e9) is only accurate to 256 seconds, so
    (+ (get-current-time) 0.1) can name a time minutes away."
-  (multiple-value-bind (universal-time nanoseconds)
+  ;; GET-PRECISE-TIME counts the fraction in PRECISE-TIME-UNITS-PER-SECOND,
+  ;; which is 10^9 on POSIX but 10^7 (100ns ticks) on Windows.
+  (multiple-value-bind (universal-time units)
       (org.shirakumo.precise-time:get-precise-time)
-    (+ universal-time (/ nanoseconds 1000000000))))
+    (+ universal-time
+       (/ units org.shirakumo.precise-time:precise-time-units-per-second))))
 
 (defun sleep-fractional (seconds)
   "Sleep for SECONDS, which can be fractional.

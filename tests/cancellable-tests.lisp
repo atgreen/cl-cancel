@@ -147,6 +147,16 @@ one could not be put in the timer's heap, whose entries hold rationals."
                        (+ (get-current-time) (rational timeout)))))
           (funcall cancel))))))
 
+(test get-current-time-has-sub-second-resolution
+  "The fraction of GET-CURRENT-TIME is scaled by precise-time's units per
+second.  Dividing by 10^9 on Windows, which counts 100ns ticks, left the
+clock nearly still within each second, so a 300ms sleep measured as about
+0 or about 1 second."
+  (let ((start (get-current-time)))
+    (sleep 0.3)
+    (let ((elapsed (- (get-current-time) start)))
+      (is (< 1/4 elapsed 9/10)))))
+
 ;;; Deadline tests
 
 (test with-deadline-accepts-a-float
